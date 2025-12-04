@@ -37,6 +37,11 @@ public class UserStubService implements UserService {
 
     }
 
+    @Override
+    public User findByEmail(String email) {
+        return null;
+    }
+
     public <T> void setGetAll_returnValue(List<User> getAll_returnValue) {
         this.getAll_returnValue = getAll_returnValue;
     }

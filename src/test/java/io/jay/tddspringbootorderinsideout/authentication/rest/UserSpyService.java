@@ -42,6 +42,11 @@ public class UserSpyService implements UserService {
         delete_argument_id = id;
     }
 
+    @Override
+    public User findByEmail(String email) {
+        return null;
+    }
+
     public String getGet_argument_id() {
         return get_argument_id;
     }

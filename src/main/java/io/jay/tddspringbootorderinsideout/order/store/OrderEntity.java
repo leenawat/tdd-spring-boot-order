@@ -14,15 +14,17 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity(name = "order")
-@Table(name = "TB_ORDER")
+@Table(name = "tb_order")
 @Getter
 @Setter
 public class OrderEntity {
 
     @Id
+    @Column(length = 36)
     private String id;
     private Timestamp creationTimestamp;
     private Integer price;
+    @Column(columnDefinition = "TEXT")
     private String items;
 
     @ManyToOne

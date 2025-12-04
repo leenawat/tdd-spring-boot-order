@@ -123,4 +123,48 @@ public class JwtRequestFilterTests {
 
         verify(mockFilterChainSpy, times(1)).doFilter(requestWithoutToken, mockResponse);
     }
+
+    @Test
+    void test_filter_loadsUserFromToken_withoutBearerPrefix() throws ServletException, IOException {
+        when(mockUserDetailsService.loadUserByUsername(anyString()))
+                .thenReturn(user);
+        
+        // Create token without "Bearer " prefix
+        EndpointAccessTokenGenerator tokenGenerator = new JwtEndpointAccessTokenGenerator(jwtSecretKey);
+        String tokenValue = tokenGenerator.createAccessToken("user@email.com", Collections.singletonList(UserRole.ROLE_USER.name()));
+        
+        MockHttpServletRequest requestWithoutBearerPrefix = new MockHttpServletRequest();
+        requestWithoutBearerPrefix.addHeader("Authorization", tokenValue);
+
+
+        filterToTest.doFilter(requestWithoutBearerPrefix, mockResponse, mockFilterChain);
+
+
+        ArgumentCaptor<String> emailCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mockUserDetailsService, times(1)).loadUserByUsername(emailCaptor.capture());
+        assertThat(emailCaptor.getValue(), equalTo("user@email.com"));
+    }
+
+    @Test
+    void test_filter_setsAuthenticationInSecurityContext_withoutBearerPrefix() throws ServletException, IOException {
+        when(mockUserDetailsService.loadUserByUsername(anyString()))
+                .thenReturn(user);
+        
+        // Create token without "Bearer " prefix
+        EndpointAccessTokenGenerator tokenGenerator = new JwtEndpointAccessTokenGenerator(jwtSecretKey);
+        String tokenValue = tokenGenerator.createAccessToken("user@email.com", Collections.singletonList(UserRole.ROLE_USER.name()));
+        
+        MockHttpServletRequest requestWithoutBearerPrefix = new MockHttpServletRequest();
+        requestWithoutBearerPrefix.addHeader("Authorization", tokenValue);
+
+
+        filterToTest.doFilter(requestWithoutBearerPrefix, mockResponse, mockFilterChain);
+
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User principal = (User) authentication.getPrincipal();
+        assertThat(principal.getEmail(), equalTo("user@email.com"));
+        assertThat(principal.getRoles().get(0), equalTo(UserRole.ROLE_USER));
+        assertThat(authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_USER")), equalTo(true));
+    }
 }

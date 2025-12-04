@@ -186,4 +186,166 @@ public class UserControllerTests {
 
         assertThat(userSpyService.getDelete_argument_id(), equalTo("999"));
     }
+
+    // Tests for "/api/user/" endpoints
+    @Test
+    void test_getAllApi_returnsOk() throws Exception {
+        mockMvc.perform(get("/api/user/"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void test_getAllApi_returnsList() throws Exception {
+        userStubService.setGetAll_returnValue(
+                Arrays.asList(new User[]{
+                        User.builder().name("John").build(),
+                        User.builder().name("Sam").build()
+                }));
+
+        String json = mockMvc.perform(get("/api/user/"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<User> users = JsonUtil.fromJsonList(json, User.class);
+        assertThat(users.size(), equalTo(2));
+    }
+
+    @Test
+    void test_getUserApi_returnsOk() throws Exception {
+        mockMvc.perform(get("/api/user/1"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void test_getUserApi_returnsUser() throws Exception {
+        userStubService.setGet_returnValue(User.builder().name("John").build());
+
+        mockMvc.perform(get("/api/user/1"))
+                .andExpect(jsonPath("$.name", equalTo("John")));
+    }
+
+    @Test
+    void test_addUserApi_returnsOk() throws Exception {
+        mockMvc.perform(post("/api/user/")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void test_addUserApi_returnsUser() throws Exception {
+        userStubService.setAdd_returnValue(User.builder().name("John").build());
+
+        mockMvc.perform(post("/api/user/")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+                .andExpect(jsonPath("$.name", equalTo("John")));
+    }
+
+    @Test
+    void test_updateUserApi_returnsOk() throws Exception {
+        mockMvc.perform(patch("/api/user/1")
+                .content("{}")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void test_updateUserApi_returnsUser() throws Exception {
+        userStubService.setUpdate_returnValue(User.builder().name("John").email("john@email.com").build());
+
+        mockMvc.perform(patch("/api/user/1")
+                .content("{}")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.name", equalTo("John")))
+                .andExpect(jsonPath("$.email", equalTo("john@email.com")));
+    }
+
+    @Test
+    void test_deleteUserApi_returnsNoContent() throws Exception {
+        mockMvc.perform(delete("/api/user/1"))
+                .andExpect(status().isNoContent());
+    }
+
+    // Tests for "/user" endpoints
+    @Test
+    void test_getAllAlternative_returnsOk() throws Exception {
+        mockMvc.perform(get("/user"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void test_getAllAlternative_returnsList() throws Exception {
+        userStubService.setGetAll_returnValue(
+                Arrays.asList(new User[]{
+                        User.builder().name("John").build(),
+                        User.builder().name("Sam").build()
+                }));
+
+        String json = mockMvc.perform(get("/user"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<User> users = JsonUtil.fromJsonList(json, User.class);
+        assertThat(users.size(), equalTo(2));
+    }
+
+    @Test
+    void test_getUserAlternative_returnsOk() throws Exception {
+        mockMvc.perform(get("/user/1"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void test_getUserAlternative_returnsUser() throws Exception {
+        userStubService.setGet_returnValue(User.builder().name("John").build());
+
+        mockMvc.perform(get("/user/1"))
+                .andExpect(jsonPath("$.name", equalTo("John")));
+    }
+
+    @Test
+    void test_addUserAlternative_returnsOk() throws Exception {
+        mockMvc.perform(post("/user")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void test_addUserAlternative_returnsUser() throws Exception {
+        userStubService.setAdd_returnValue(User.builder().name("John").build());
+
+        mockMvc.perform(post("/user")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+                .andExpect(jsonPath("$.name", equalTo("John")));
+    }
+
+    @Test
+    void test_updateUserAlternative_returnsOk() throws Exception {
+        mockMvc.perform(patch("/user/1")
+                .content("{}")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void test_updateUserAlternative_returnsUser() throws Exception {
+        userStubService.setUpdate_returnValue(User.builder().name("John").email("john@email.com").build());
+
+        mockMvc.perform(patch("/user/1")
+                .content("{}")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.name", equalTo("John")))
+                .andExpect(jsonPath("$.email", equalTo("john@email.com")));
+    }
+
+    @Test
+    void test_deleteUserAlternative_returnsNoContent() throws Exception {
+        mockMvc.perform(delete("/user/1"))
+                .andExpect(status().isNoContent());
+    }
 }

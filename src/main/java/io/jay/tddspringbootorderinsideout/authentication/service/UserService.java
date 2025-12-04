@@ -15,4 +15,6 @@ public interface UserService {
     User update(String id, NameValueList nameValueList);
 
     void delete(String id);
+
+    User findByEmail(String email);
 }

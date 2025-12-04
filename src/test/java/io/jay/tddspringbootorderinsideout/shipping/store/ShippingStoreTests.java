@@ -3,8 +3,6 @@ package io.jay.tddspringbootorderinsideout.shipping.store;
 import io.jay.tddspringbootorderinsideout.shipping.domain.ShippingAddress;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import java.util.Arrays;
 import java.util.List;
@@ -13,18 +11,16 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 
-@DataJpaTest
 public class ShippingStoreTests {
 
-    @Autowired
-    private ShippingJpaRepository shippingJpaRepository;
-
+    private FakeShippingJpaRepository fakeShippingJpaRepository;
     private ShippingStore shippingStore;
     private ShippingAddress homeAddress;
 
     @BeforeEach
     void setUp() {
-        shippingStore = new ShippingJpaStore(shippingJpaRepository);
+        fakeShippingJpaRepository = new FakeShippingJpaRepository();
+        shippingStore = new ShippingJpaStore(fakeShippingJpaRepository);
         homeAddress = ShippingAddress.builder()
                 .name("home")
                 .address("17 young street")
@@ -34,7 +30,7 @@ public class ShippingStoreTests {
 
     @Test
     void test_getAll_returnsList() {
-        shippingJpaRepository.saveAll(
+        fakeShippingJpaRepository.saveAll(
                 Arrays.asList(new ShippingAddressEntity[] {
                         new ShippingAddressEntity(new ShippingAddress()),
                         new ShippingAddressEntity(new ShippingAddress())
@@ -49,7 +45,7 @@ public class ShippingStoreTests {
 
     @Test
     void test_getShippingAddress_returnsShippingAddress() {
-        ShippingAddressEntity savedEntity = shippingJpaRepository.save(new ShippingAddressEntity(homeAddress));
+        ShippingAddressEntity savedEntity = fakeShippingJpaRepository.save(new ShippingAddressEntity(homeAddress));
         ShippingAddress actual = shippingStore.get(savedEntity.getId());
 
 
@@ -75,12 +71,12 @@ public class ShippingStoreTests {
         shippingStore.add(homeAddress);
 
 
-        assertThat(shippingJpaRepository.findAll().size(), equalTo(1));
+        assertThat(fakeShippingJpaRepository.findAll().size(), equalTo(1));
     }
 
     @Test
     void test_updateShippingAddress_returnsUpdatedShippingAddress() {
-        ShippingAddressEntity savedEntity = shippingJpaRepository.save(new ShippingAddressEntity(homeAddress));
+        ShippingAddressEntity savedEntity = fakeShippingJpaRepository.save(new ShippingAddressEntity(homeAddress));
         savedEntity.setZipCode("99999");
 
 
@@ -92,12 +88,12 @@ public class ShippingStoreTests {
 
     @Test
     void test_delete_deletesEntryInDB() {
-        ShippingAddressEntity savedEntity = shippingJpaRepository.save(new ShippingAddressEntity(homeAddress));
+        ShippingAddressEntity savedEntity = fakeShippingJpaRepository.save(new ShippingAddressEntity(homeAddress));
 
 
         shippingStore.delete(savedEntity.getId());
 
 
-        assertThat(shippingJpaRepository.findAll().size(), equalTo(0));
+        assertThat(fakeShippingJpaRepository.findAll().size(), equalTo(0));
     }
 }
